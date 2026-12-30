@@ -42,8 +42,9 @@ Also needed:
   documents.
 - **Memory**: 4 GB or more is comfortable. The installer sizes Java and PostgreSQL to the
   computer's memory (about 40% of it together).
-- **Network**: about 700 MB is downloaded from GitHub, Adoptium (Java) and Maven Central
-  (PostgreSQL) during the install, and less for updates. Behind a proxy, see
+- **Network**: about 700 MB is downloaded from GitHub, Adoptium (Java), Maven Central
+  (PostgreSQL) and conda-forge (small PostgreSQL additions) during the install, and less for
+  updates. Behind a proxy, see
   [Behind a proxy](#behind-a-proxy).
 - **Linux**: `tar`, and for starting at boot either systemd (as a user service) or a cron
   daemon. Most distributions have all of them.
@@ -242,6 +243,13 @@ enterfind update --yes       # install it
 - The installer updates itself first, then the server, Java, PostgreSQL and Tesseract.
 - New versions are downloaded and checked while Enterfind keeps running; then Enterfind restarts
   on them, which takes a minute or two. One previous version of each part stays on disk.
+- PostgreSQL also gets **pgvector**, the extension Enterfind's optional semantic search needs. An
+  installation without it gets it from `enterfind update --yes`. If it cannot be added, there is
+  a warning, everything else works, and the next update tries again. With PostgreSQL 19 on Linux
+  or macOS it is not available yet; `enterfind status` shows your PostgreSQL version.
+- Semantic search's built-in model needs more than Enterfind itself: on Linux glibc 2.34 or newer
+  (Ubuntu 22.04, Debian 12, RHEL 9 and later), and it does not run on Intel Macs. There, use an
+  embedding model from an AI provider (Enterfind's **Settings → AI**).
 - If the new PostgreSQL does not start, the old one is used again. If the server does not come
   up after an update of Java, PostgreSQL or Tesseract alone, those are switched back. If it
   does not come up after a server update, nothing is switched back (the new server may already
@@ -432,7 +440,7 @@ Everything is in `~/.enterfind` (Windows: `%USERPROFILE%\.enterfind`):
 |---|---|
 | `bin/` | the installer's own copy; autostart runs it |
 | `app/` | the Enterfind server |
-| `runtime/` | Java (Eclipse Temurin), PostgreSQL, Tesseract with its language models; on Windows, Java and PostgreSQL also get Microsoft's Visual C++ runtime in their `bin` folders, so they do not depend on the Visual C++ Redistributable being installed |
+| `runtime/` | Java (Eclipse Temurin), PostgreSQL with pgvector, Tesseract with its language models; on Windows, Java and PostgreSQL also get Microsoft's Visual C++ runtime in their `bin` folders, so they do not depend on the Visual C++ Redistributable being installed |
 | `data/` | the database |
 | `models/` | the server's AI models, downloaded by the server |
 | `config/` | `enterfind.toml` (settings), `secrets.json` (generated passwords and key; private) |
@@ -452,6 +460,9 @@ software it contains and their licenses.
 own [releases](https://github.com/enterfind-base/enterfind-server/releases), and it is licensed
 under the [GNU Affero General Public License v3.0](https://www.gnu.org/licenses/agpl-3.0.html)
 (AGPL-3.0). The other components the installer downloads (Java, PostgreSQL, Tesseract and its
-models) come under their own licenses, which are in their folders under `runtime/`. On Windows,
+models) come under their own licenses, which are in their folders under `runtime/`.
+[pgvector](https://github.com/pgvector/pgvector) comes under the PostgreSQL License; the
+installer takes it from conda-forge, on Windows from
+[pgvector_pgsql_windows](https://github.com/andreiramani/pgvector_pgsql_windows). On Windows,
 the Microsoft Visual C++ runtime (taken from conda-forge's `vc14_runtime` package) comes under
 Microsoft's [Visual C++ Runtime license terms](https://aka.ms/VCRedistLicense).
